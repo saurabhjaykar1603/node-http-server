@@ -2,8 +2,11 @@ name: CI
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
-  syntax-check:
+  test-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,4 +15,5 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: node --check server.js
+      - run: npm test
+      - run: npm run build
