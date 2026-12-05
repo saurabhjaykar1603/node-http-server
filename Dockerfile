@@ -1,5 +1,7 @@
 FROM node:24-alpine
 
+LABEL org.opencontainers.image.source="https://github.com/saurabhjaykar1603/node-http-server"
+
 ENV NODE_ENV=production
 WORKDIR /app
 

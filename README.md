@@ -28,4 +28,4 @@ npm run build
 docker run --rm -p 5000:5000 node-http-server:production
 ```
 
-The GitHub Actions workflow runs the tests and builds the production Docker image on every push and pull request. It does not publish or deploy the image.
+GitHub Actions runs the tests for pushes and pull requests. On pushes to `main`, it also builds and publishes the production image to GitHub Container Registry (GHCR): `ghcr.io/saurabhjaykar1603/node-http-server`. The image is tagged `latest` and with the commit SHA. Since the GitHub repository is private, the image is private too.
