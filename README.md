@@ -1,35 +1,71 @@
-# Node HTTP Server
+# Node.js CI/CD Demo
 
-A small Express server listening on port 5000 by default.
+[![CI](https://github.com/saurabhjaykar1603/node-http-server/actions/workflows/ci.yml/badge.svg)](https://github.com/saurabhjaykar1603/node-http-server/actions/workflows/ci.yml)
+
+A small Express HTTP server for learning how a CI/CD pipeline works with GitHub Actions and Docker. The project keeps the app simple so you can focus on what happens after you commit and push code.
+
+## What this project demonstrates
+
+- Run automated tests for changes in a pull request.
+- Build a Docker image and verify it can be created.
+- Publish the production image to GitHub Container Registry (GHCR) when code is pushed to `main`.
+- Tag the image as `latest` and with the commit SHA so a specific build can be identified.
+
+The workflow publishes the image; it does not automatically deploy it to a VM. A VM deployment, Nginx configuration, and autoscaling are separate next steps.
+
+## The app
+
+The Express server listens on port `5000` by default:
+
+- `GET /` returns a greeting.
+- `GET /health` returns `{ "status": "ok" }`.
 
 ## Run locally
 
+Requirements: Node.js 24 or later.
+
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
 Open <http://localhost:5000> or <http://localhost:5000/health>.
 
-Set `PORT` in the environment to use a different port.
+To use a different port, set the `PORT` environment variable before starting the app.
 
-## Test
+## Run the tests
 
 ```sh
 npm test
 ```
 
-## Build the production container
+The tests check the greeting and health endpoint.
 
-Docker must be installed and running.
+## Build and run the Docker image locally
+
+Requirements: Docker Engine or Docker Desktop running.
 
 ```sh
 npm run build
 docker run --rm -p 5000:5000 node-http-server:production
 ```
 
-GitHub Actions runs the tests for pushes and pull requests. On pushes to `main`, it also builds and publishes the production image to GitHub Container Registry (GHCR): `ghcr.io/saurabhjaykar1603/node-http-server`. The image is tagged `latest` and with the commit SHA. Since the GitHub repository is private, the image is private too.
+Then open <http://localhost:5000/health>.
 
-## Pull request checks
+## What GitHub Actions does
 
-When a pull request is opened, GitHub Actions runs the tests and builds the Docker image to check that the change is valid. Pull request runs do not publish the image. Publishing to GitHub Container Registry happens only after a push to `main`.
+The workflow is in `.github/workflows/ci.yml`.
+
+| Event | Workflow steps |
+|---|---|
+| Pull request | Check out code, set up Node.js, install dependencies, run tests, and build the Docker image. The image is not published. |
+| Push to `main` | Run tests, log in to GHCR using the workflow token, then build and publish the Docker image with `latest` and commit-SHA tags. |
+
+The published image name is `ghcr.io/saurabhjaykar1603/node-http-server`.
+
+## Main files
+
+- `server.js` — Express routes and server startup.
+- `test/server.test.js` — Automated endpoint tests.
+- `Dockerfile` — Instructions for packaging the production app image.
+- `.github/workflows/ci.yml` — GitHub Actions CI and image-publishing workflow.
